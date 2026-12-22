@@ -1,0 +1,28 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐镜复核 · @@NAME@@</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5ed;color:#14342b;margin:auto;max-width:1080px;padding:4vh 5vw 5vh;font:16px/1.5 'Microsoft YaHei',sans-serif}h1{font-size:28px;margin:8px 0;overflow-wrap:anywhere;line-height:1.25}small{letter-spacing:0;color:#567066;font-weight:bold}a{color:inherit}header{margin-bottom:22px}main{display:grid;grid-template-columns:36% 1fr;gap:4vw;align-items:start}aside{position:sticky;top:2vh}video{display:block;width:100%;max-height:66vh;background:#0a221b;border-radius:14px}aside p,footer{font-size:13px;color:#4c6458}button{cursor:pointer;color:inherit;text-align:left;font:inherit;border:1px solid #ccd9ca;background:#fffef9;display:flex;align-items:center;gap:16px;padding:12px;border-radius:12px;width:100%;margin-bottom:10px;transition:background .12s}button:focus-visible,button:hover{outline:2px solid #609966}button[aria-current=true]{background:#e2efc2;border-color:#6b8855}img{width:68px;height:100px;object-fit:contain;background:#142820;border-radius:6px}button p{margin:5px 0;color:#406052;font-size:13px}span{font-family:Georgia,serif;font-size:18px}footer{padding-top:16px;border-top:1px solid #ccd9ca}#time{font-variant-numeric:tabular-nums} @media(max-width:650px){body{padding:15px}main{display:block}aside{background:#f6f5ed;top:0;padding:8px 0}video{max-height:39vh}aside p{margin:5px 0}img{width:54px;height:84px}button{gap:10px;font-size:14px}}
+</style>
+<header><small>逐镜复核</small><h1>@@NAME@@</h1>@@SUMMARY@@　·　<a href="shots.csv">镜头表 CSV</a></header>
+<main><aside><video src="@@MEDIA@@" controls playsinline preload="metadata"></video><p><b id="time">0.000 s</b>　点选镜头可单独播放。用播放器继续观看全片。</p><p id="hint"></p></aside>
+<section>@@ITEMS@@</section></main>
+<footer>秒数以首帧为零点。运动方向表示画面中特征点的整体移动，不能单独判定相机运动。拍点来自等速音乐估计，正数表示切镜晚于拍点。变速、混音和闪光可能影响检测，需要逐镜复核。</footer>
+<script>
+const v=document.querySelector("video"),cards=[...document.querySelectorAll("button")];let stop=Infinity,active=null,held=null;
+function tick(){
+ const t=v.currentTime;
+ if(active&&(t>=stop-.009||v.ended)){
+    held=active;active=null;stop=Infinity;v.pause();
+    const end=+held.dataset.end;
+    if(t>=end-.001)v.currentTime=Math.max(+held.dataset.t,end-.022);
+ }
+ for(const el of cards)el.setAttribute("aria-current",held?el===held:(t>=+el.dataset.t-.001&&(t<+el.dataset.end-.001||el===cards.at(-1))));
+ document.getElementById('time').textContent=t.toFixed(3)+' s';
+ if(!v.paused)requestAnimationFrame(tick);
+}
+function release(){held=null;active=null;stop=Infinity}
+v.onplay=()=>{held=null;tick()};v.onseeked=()=>{if(v.paused)tick()};v.onended=tick;
+v.onpointerdown=release;v.onkeydown=release;
+v.onerror=()=>{document.getElementById('hint').textContent='浏览器无法播放源文件。请保留相对路径，或用本地播放器打开对应视频。'};
+cards.forEach(b=>b.onclick=()=>{held=null;active=b;v.currentTime=+b.dataset.t;stop=+b.dataset.end;v.play().catch(()=>{document.getElementById('hint').textContent='请用浏览器打开本地复核页并允许播放。'})});tick();
+</script></html>

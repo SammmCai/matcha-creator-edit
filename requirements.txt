@@ -1,0 +1,4 @@
+scenedetect>=0.7,<0.8
+numpy>=2,<3
+av>=16,<20
+opencv-python>=4.10,<6

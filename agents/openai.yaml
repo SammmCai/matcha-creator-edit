@@ -1,0 +1,4 @@
+interface:
+  display_name: "达人短视频拆解与剪辑"
+  short_description: "拆解参考片，匹配实拍镜头，按节奏预剪并复核竖屏成片"
+  default_prompt: "用 $matcha-creator-edit 拆解这段参考视频，再用我提供的素材做一版竖屏预剪。"
